@@ -22,8 +22,8 @@ database:
   host: "localhost"
   port: 5432
   database: "hvac_predictions"
-  user: "postgres"
-  password: "postgres"
+  user: "hvac_user"
+  password: "StrongPassword123!"
 
 # API Configuration
 api:

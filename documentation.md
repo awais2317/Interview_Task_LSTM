@@ -40,8 +40,8 @@ test/
 │   └── hvac-lstm-prediction.ipynb # Complete training pipeline notebook
 │
 ├── requirements.txt               # Python dependencies
-├── README.md                      # Project documentation
-└── VERIFICATION_REPORT.md         # Verification and testing results
+├── README.md                     # Project documentation
+
 ```
 
 ---
@@ -255,7 +255,7 @@ db_config = config.get_database_config()
 
 ### 4. `db.py` - Database Operations
 
-**Purpose:** PostgreSQL operations for prediction history storage (optional).
+**Purpose:** PostgreSQL operations for prediction history storage .
 
 **Database Schema:**
 ```sql
