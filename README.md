@@ -55,19 +55,27 @@ pip install -r requirements.txt
 ```
 
 ### 3. Database Setup
-Create PostgreSQL database:
-```sql
-CREATE DATABASE hvac_predictions;
-```
+**Using pgAdmin:**
+1. Open pgAdmin 4
+2. Create database: Right-click **Databases** → **Create** → **Database**
+   - Name: `hvac_predictions`
+3. Create user: Right-click **Login/Group Roles** → **Create** → **Login/Group Role**
+   - General tab: Name = `hvac_user`
+   - Definition tab: Password = `StrongPassword123!`
+   - Privileges tab: Check **Can login?**
+4. Grant permissions: Right-click **hvac_predictions** → **Query Tool**, run:
+   ```sql
+   GRANT ALL ON SCHEMA public TO hvac_user;
+   ```
 
-Update database credentials in `config/config.yaml`:
+**Database credentials are already configured in `config/config.yaml`:**
 ```yaml
 database:
   host: "localhost"
   port: 5432
   database: "hvac_predictions"
-  user: "your_username"
-  password: "your_password"
+  user: "hvac_user"
+  password: "StrongPassword123!"
 ```
 
 ### 4. Data Preparation
@@ -171,7 +179,3 @@ GET /history?limit=100
 Header: X-API-Key: hvac_secure_api_key_2025
 ```
 Retrieve stored predictions from database.
-
-
-
-
