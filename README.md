@@ -27,9 +27,8 @@ project/
 │   └── config_loader.py          # Configuration loader
 │
 ├── train/                         # Training scripts
-│   └── train.py                  # Model training script
-│
 ├── HVAC_LSTM_Prediction.ipynb    # Jupyter notebook for exploration
+│
 ├── requirements.txt               # Python dependencies
 └── README.md                      # This file
 ```
@@ -77,10 +76,8 @@ Place your CSV files in the `data/` directory:
 - `data/AHU-FH-02-03.csv` - Test data
 
 ### 5. Train the Model
-Run the training script to create model artifacts:
-```bash
-python train/train.py
-```
+Run the training notebook "hvac-lstm-prediction.ipynb" to create model artifacts:
+
 
 This will create:
 - `models/lstm_model.h5`
@@ -94,19 +91,10 @@ python backend/app.py
 
 Or using uvicorn directly:
 ```bash
-uvicorn backend.app:app --host 0.0.0.0 --port 8000
+ $env:PYTHONPATH = (Get-Location).Path  
+ python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-### Quick Start (Windows PowerShell)
-If you're on Windows, you can use the helper script to create a virtual environment, install dependencies, optionally start a local Postgres container using Docker and run the backend:
-
-```powershell
-# Without DB
-.\scripts\start-backend.ps1
-
-# With a local Postgres container using Docker
-.\scripts\start-backend.ps1 -WithDB
-```
 
 The API will be available at: `http://localhost:8000`
 
@@ -151,7 +139,7 @@ Content-Type: application/json
 
 Body:
 {
-  "row_id": 100
+  "row_id": 1000
 }
 ```
 
@@ -184,170 +172,6 @@ Header: X-API-Key: hvac_secure_api_key_2025
 ```
 Retrieve stored predictions from database.
 
-### Example Using cURL
 
-```bash
-# Health check
-curl http://localhost:8000/health
 
-# Get info
-curl -H "X-API-Key: hvac_secure_api_key_2025" http://localhost:8000/info
 
-# Make prediction
-curl -X POST http://localhost:8000/predict \
-  -H "X-API-Key: hvac_secure_api_key_2025" \
-  -H "Content-Type: application/json" \
-  -d '{"row_id": 100}'
-
-# Get history
-curl -H "X-API-Key: hvac_secure_api_key_2025" http://localhost:8000/history?limit=10
-```
-
-### Example Using Python
-
-```python
-import requests
-
-API_URL = "http://localhost:8000"
-API_KEY = "hvac_secure_api_key_2025"
-HEADERS = {"X-API-Key": API_KEY}
-
-# Make prediction
-response = requests.post(
-    f"{API_URL}/predict",
-    headers=HEADERS,
-    json={"row_id": 100}
-)
-
-print(response.json())
-```
-
-## Configuration
-
-Edit `config/config.yaml` to customize:
-
-- Model paths and parameters
-- Data file locations
-- Database credentials
-- API settings (host, port, API key)
-- Prediction parameters (step size, horizon)
-
-## Module Documentation
-
-### 1. config_loader.py
-Handles loading and accessing YAML configuration.
-- `ConfigLoader`: Main class for configuration management
-- Supports nested key access with dot notation
-- Provides specific getters for each config section
-
-### 2. auth.py
-Implements API key authentication.
-- `verify_api_key()`: Dependency function for FastAPI
-- Validates API key from `X-API-Key` header
-- Returns 401/403 errors for invalid/missing keys
-
-### 3. db.py
-Manages PostgreSQL database operations.
-- `Database`: Main database handler class
-- `connect()`: Establish database connection
-- `create_table()`: Create predictions table
-- `insert_prediction()`: Store prediction records
-- `get_all_predictions()`: Retrieve history
-
-### 4. model_adapter.py
-Handles model loading and predictions.
-- `ModelAdapter`: Main adapter class
-- `load_model()`: Load LSTM model and artifacts
-- `load_test_data()`: Load and preprocess test data
-- `predict_from_row()`: Make prediction for specific row
-- Handles feature engineering and scaling
-
-### 5. app.py
-FastAPI application with endpoints.
-- Implements all API endpoints
-- Uses dependency injection for auth
-- Handles request validation with Pydantic
-- Stores predictions in database
-- Comprehensive error handling
-
-### 6. train.py
-Training script for LSTM model.
-- Load and preprocess training data
-- Create sequences for LSTM
-- Build and train model
-- Save model artifacts
-
-## Technical Details
-
-### LSTM Model Architecture
-- Input: 60 time steps × 16 features
-- LSTM Layer 1: 128 units + Dropout(0.2)
-- LSTM Layer 2: 64 units + Dropout(0.2)
-- LSTM Layer 3: 32 units + Dropout(0.2)
-- Output: Dense(1) - Temperature prediction
-
-### Features Used
-1. ChWVlvCmd, ChWVlvPos - Valve control
-2. MaHumidity, MaTemp - Mixed air parameters
-3. OFCCHum, OFCCTemp - Office conditions (target)
-4. RaCO2, RaHumidity, RaTemp, RaTempSp - Return air
-5. SaFanVFDcmd, SaTemp - Supply air
-6. hour_sin, hour_cos - Cyclical time encoding
-7. is_business_hours, is_weekend - Binary indicators
-
-### Database Schema
-```sql
-Table: predictions
-- id: SERIAL PRIMARY KEY
-- timestamp: TIMESTAMP NOT NULL
-- row_id: INTEGER
-- input_features: JSONB NOT NULL
-- prediction_result: JSONB NOT NULL
-- api_key: VARCHAR(255) NOT NULL
-- created_at: TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-```
-
-## Troubleshooting
-
-### Model Loading Error
-Ensure model files exist in `models/` directory. Run `train/train.py` first.
-
-### Database Connection Error
-- Check PostgreSQL is running
-- Verify credentials in `config/config.yaml`
-- Ensure database exists
-
-### API Key Error
-Check the API key matches in:
-- Your request header
-- `config/config.yaml` file
-
-### Row ID Error
-Row ID must be:
-- Greater than or equal to sequence_length (60)
-- Less than total rows in test data
-
-## Performance Metrics
-
-Expected model performance:
-- RMSE: < 1.0°C
-- MAE: < 0.8°C
-- MAPE: < 5%
-- R²: > 0.90
-
-## Future Enhancements
-
-1. Multi-step ahead prediction
-2. Real-time data streaming
-3. Model retraining pipeline
-4. Dashboard for visualization
-5. Docker containerization
-6. CI/CD integration
-
-## Contact & Support
-
-For issues or questions, please refer to the project documentation.
-
-## License
-
-This project is created for educational and evaluation purposes.
