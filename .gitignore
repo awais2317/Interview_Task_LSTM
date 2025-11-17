@@ -38,12 +38,12 @@ ENV/
 *.ipynb_checkpoints/
 
 # Model artifacts (comment out if you want to commit models)
-models/*.h5
-models/*.keras
-models/*.pkl
+# models/*.h5
+# models/*.keras
+# models/*.pkl
 
 # Data files (comment out if you want to commit data)
-data/*.csv
+# data/*.csv
 
 # Database
 *.db
