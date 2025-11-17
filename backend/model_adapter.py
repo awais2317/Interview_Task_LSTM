@@ -58,7 +58,8 @@ class ModelAdapter:
             test_data_path = data_config.get('test_data_path')
             
             self.test_data = pd.read_csv(test_data_path)
-            self.test_data['upd_time'] = pd.to_datetime(self.test_data['upd_time'])
+            # Use mixed format to handle inconsistent datetime formats
+            self.test_data['upd_time'] = pd.to_datetime(self.test_data['upd_time'], format='mixed', errors='coerce')
             self.test_data = self.test_data.sort_values('upd_time').reset_index(drop=True)
             
             # Add time-based features

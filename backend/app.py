@@ -4,13 +4,15 @@ Main application with prediction endpoint
 """
 
 from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from typing import Optional, Dict, Any
 from datetime import datetime
 from backend.auth import verify_api_key
-from backend.db import db
+# from backend.db import db  # Commented out - DB not required
 from backend.model_adapter import model_adapter
 from backend.config_loader import config
+import os
 
 
 # Pydantic models for request/response
@@ -43,6 +45,15 @@ app = FastAPI(
     version="1.0.0"
 )
 
+# Add CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 
 # Startup event
 @app.on_event("startup")
@@ -52,19 +63,26 @@ async def startup_event():
     print("Starting HVAC LSTM Prediction API")
     print("="*70)
     
-    # Load model
-    model_adapter.load_model()
+    # Load model (if configured to load and available)
+    if config.get('api.load_model', True):
+        try:
+            model_adapter.load_model()
+        except Exception as e:
+            # If dependencies like TensorFlow are missing or model files are not present,
+            # we log and continue so the backend remains available.
+            print(f"Warning: Model failed to load: {e}")
+            print("Predictions will be unavailable until the model is loaded")
     
     # Load test data
     model_adapter.load_test_data()
     
     # Connect to database
-    try:
-        db.connect()
-        db.create_table()
-    except Exception as e:
-        print(f"Warning: Database not available - {e}")
-        print("Predictions will not be stored in database")
+    # try:
+    #     db.connect()
+    #     db.create_table()
+    # except Exception as e:
+    #     print(f"Warning: Database not available - {e}")
+    #     print("Predictions will not be stored in database")
     
     print("="*70)
     print("✓ API is ready to receive requests")
@@ -75,17 +93,17 @@ async def startup_event():
 @app.on_event("shutdown")
 async def shutdown_event():
     """Cleanup on shutdown"""
-    try:
-        db.disconnect()
-    except:
-        pass
+    # try:
+    #     db.disconnect()
+    # except:
+    #     pass
     print("\n✓ API shutdown complete\n")
 
 
 # Root endpoint
 @app.get("/", tags=["General"])
 async def root():
-    """Root endpoint"""
+    """API information endpoint"""
     return {
         "message": "HVAC LSTM Prediction API",
         "version": "1.0.0",
@@ -104,7 +122,8 @@ async def root():
 async def health_check():
     """Health check endpoint"""
     model_loaded = model_adapter.model is not None
-    db_connected = db.connection is not None and not db.connection.closed
+    # db_connected = db.connection is not None and not db.connection.closed
+    db_connected = False  # Database disabled
     
     return HealthResponse(
         status="healthy" if model_loaded else "degraded",
@@ -156,15 +175,15 @@ async def predict(
         
         # Store in database
         record_id = None
-        try:
-            record_id = db.insert_prediction(
-                row_id=request.row_id,
-                input_features=result['input_features'],
-                prediction_result=result['prediction'],
-                api_key=api_key
-            )
-        except Exception as db_error:
-            print(f"Warning: Could not store prediction in database - {db_error}")
+        # try:
+        #     record_id = db.insert_prediction(
+        #         row_id=request.row_id,
+        #         input_features=result['input_features'],
+        #         prediction_result=result['prediction'],
+        #         api_key=api_key
+        #     )
+        # except Exception as db_error:
+        #     print(f"Warning: Could not store prediction in database - {db_error}")
         
         return PredictionResponse(
             success=True,
@@ -202,18 +221,25 @@ async def get_history(
     Returns:
         List of prediction records
     """
-    try:
-        predictions = db.get_all_predictions(limit=limit)
-        return {
-            "success": True,
-            "count": len(predictions),
-            "data": predictions
-        }
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to retrieve history: {str(e)}"
-        )
+    # Database disabled - return empty history
+    return {
+        "success": True,
+        "count": 0,
+        "data": [],
+        "message": "Database not enabled - history unavailable"
+    }
+    # try:
+    #     predictions = db.get_all_predictions(limit=limit)
+    #     return {
+    #         "success": True,
+    #         "count": len(predictions),
+    #         "data": predictions
+    #     }
+    # except Exception as e:
+    #     raise HTTPException(
+    #         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+    #         detail=f"Failed to retrieve history: {str(e)}"
+    #     )
 
 
 # Run the application

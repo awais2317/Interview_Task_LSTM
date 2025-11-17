@@ -97,6 +97,17 @@ Or using uvicorn directly:
 uvicorn backend.app:app --host 0.0.0.0 --port 8000
 ```
 
+### Quick Start (Windows PowerShell)
+If you're on Windows, you can use the helper script to create a virtual environment, install dependencies, optionally start a local Postgres container using Docker and run the backend:
+
+```powershell
+# Without DB
+.\scripts\start-backend.ps1
+
+# With a local Postgres container using Docker
+.\scripts\start-backend.ps1 -WithDB
+```
+
 The API will be available at: `http://localhost:8000`
 
 ## API Usage
