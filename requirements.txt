@@ -1,0 +1,23 @@
+# Core dependencies
+numpy==1.24.3
+pandas==2.0.3
+scikit-learn==1.3.0
+
+# Deep Learning
+tensorflow==2.13.0
+keras==2.13.1
+
+# Backend
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+
+# Database
+psycopg2-binary==2.9.9
+
+# Configuration
+PyYAML==6.0.1
+
+# Utilities
+python-multipart==0.0.6
+python-dateutil==2.8.2

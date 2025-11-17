@@ -1,0 +1,37 @@
+# Configuration file for HVAC LSTM Prediction System
+
+# Model Configuration
+model:
+  model_path: "models/hvac_lstm_model.keras"
+  scaler_path: "models/scaler.pkl"
+  feature_columns_path: "models/feature_columns.pkl"
+  sequence_length: 60
+
+# Data Configuration
+data:
+  train_data_path: "data/AHU-FH-02-01.csv"
+  test_data_path: "data/AHU-FH-02-03.csv"
+
+# Prediction Configuration
+prediction:
+  step_size: 1
+  horizon: 1
+
+# Database Configuration
+database:
+  host: "localhost"
+  port: 5432
+  database: "hvac_predictions"
+  user: "postgres"
+  password: "postgres"
+
+# API Configuration
+api:
+  host: "0.0.0.0"
+  port: 8000
+  api_key: "hvac_secure_api_key_2025"
+  
+# Server Configuration
+server:
+  debug: false
+  reload: false
